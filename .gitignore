@@ -218,3 +218,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Lab runtime data
+labs/lab01/data/*.csv
+labs/lab01/data/*.json
+.DS_Store
