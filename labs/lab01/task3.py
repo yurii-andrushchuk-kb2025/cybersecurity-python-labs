@@ -8,8 +8,11 @@ from datetime import datetime
 from functools import wraps
 from pathlib import Path
 
-from labs.lab01.variant import HASH_ALGORITHM, HASH_MIN_LENGTH
 from shared.student import VARIANT_NUMBER
+
+# Параметри завдання 3 з окремої таблиці варіантів.
+HASH_ALGORITHM = "sha3_512"
+HASH_MIN_LENGTH = 12
 
 # __file__ вказує на цей модуль: файли не залежать від поточної папки запуску.
 DATA_DIR = Path(__file__).resolve().parent / "data"

@@ -220,6 +220,5 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Lab runtime data
-labs/lab01/data/*.csv
-labs/lab01/data/*.json
+labs/lab01/data/
 .DS_Store

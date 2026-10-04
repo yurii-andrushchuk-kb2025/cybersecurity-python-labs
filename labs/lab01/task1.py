@@ -4,8 +4,35 @@ import random
 import string
 from collections import Counter
 
-from labs.lab01.variant import CRITERIA, FORBIDDEN_PASSWORDS, PASSWORDS
 from shared.student import STUDENT_NAME, VARIANT_NUMBER
+
+# Вхідні дані завдання 1 для варіанта 1 з методички.
+PASSWORDS = [
+    "password123",
+    "Qwerty!2023",
+    "admin",
+    "MyP@ssw0rd",
+    "123456",
+    "SecurePass!",
+    "test",
+    "P@ssw0rd123",
+    "welcome",
+    "StrongP@ss1",
+]
+CRITERIA = {
+    "min_length": 8,
+    "require_digits": True,
+    "require_upper": True,
+    "require_special": True,
+}
+FORBIDDEN_PASSWORDS = {
+    "password",
+    "123456",
+    "admin",
+    "test",
+    "welcome",
+    "qwerty",
+}
 
 
 def add_duplicates(passwords):
