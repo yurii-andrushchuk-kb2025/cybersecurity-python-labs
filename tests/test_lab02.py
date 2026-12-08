@@ -444,6 +444,25 @@ class AnalyzerTests(unittest.TestCase):
         with self.assertRaises(OSError):
             task2.export_report(report, self.log / "report.json", "json")
 
+    def test_cyclic_input_symlink_has_readable_error(self):
+        """Цикл посилань у вхідному шляху не має спричиняти traceback."""
+        first = self.root / "loop-a"
+        second = self.root / "loop-b"
+        first.symlink_to(second)
+        second.symlink_to(first)
+        with self.assertLogs(main.LOGGER, level="ERROR"):
+            result = main.main(
+                [
+                    "analyze",
+                    "--log-file",
+                    str(first),
+                    "--output",
+                    str(self.root / "out.json"),
+                ]
+            )
+        self.assertEqual(result, 1)
+        self.assertFalse((self.root / "out.json").exists())
+
     def test_write_fsync_and_replace_failures_preserve_old_output(self):
         """Кожний збій до replace залишає старий звіт і прибирає tmp."""
         report = self.analyze(self.log)

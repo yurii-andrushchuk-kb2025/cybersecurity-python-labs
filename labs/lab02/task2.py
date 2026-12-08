@@ -249,7 +249,12 @@ def validate_paths(log_file: Path, output: Path) -> None:
     target = Path(output)
     if target.is_symlink():
         raise ValueError("Вихідний файл не може бути символічним посиланням")
-    if source.resolve() == target.resolve():
+    try:
+        same_path = source.resolve() == target.resolve()
+    except RuntimeError as error:
+        # Python 3.9 повідомляє про цикл symlink через RuntimeError.
+        raise ValueError("Циклічне символічне посилання у шляху") from error
+    if same_path:
         raise ValueError("Вхідний журнал і вихідний звіт мають бути різними")
     if source.exists() and target.exists() and source.samefile(target):
         raise ValueError("Вихідний файл є жорстким посиланням на вхідний")
