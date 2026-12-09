@@ -44,7 +44,7 @@ def iso_datetime(value: str) -> datetime:
         if result.utcoffset() is None:
             raise ValueError("немає часового поясу")
         return result.astimezone(timezone.utc)
-    except ValueError as error:
+    except (ValueError, OverflowError) as error:
         raise argparse.ArgumentTypeError(
             "Потрібна дата із зоною, наприклад 2026-09-27T18:30:00+03:00"
         ) from error

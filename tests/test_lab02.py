@@ -347,6 +347,20 @@ class AnalyzerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.analyze(self.log)
 
+    def test_log_dates_outside_utc_range_are_invalid_lines(self):
+        """Крайні дати з поясом пропускаються без аварійного завершення."""
+        dates = ["01/Jan/0001:00:00:00 +0300", "31/Dec/9999:23:59:59 -0300"]
+        bad_lines = []
+        for date in dates:
+            line = LINE.replace("27/Sep/2026:18:30:00 +0300", date)
+            with self.subTest(date=date), self.assertRaises(ValueError):
+                task2.parse_line(line)
+            bad_lines.append(line)
+        self.log.write_text("\n".join([LINE] + bad_lines), encoding="utf-8")
+        report = self.analyze(self.log)
+        self.assertEqual(report["valid_lines"], 1)
+        self.assertEqual(report["invalid_lines"], 2)
+
     def test_invalid_options_on_direct_call(self):
         """Бібліотечна функція теж перевіряє параметри, незалежно від CLI."""
         for options in [
@@ -512,6 +526,36 @@ class CliTests(unittest.TestCase):
                 with self.assertRaises(SystemExit) as error:
                     main.main(base + extra)
                 self.assertEqual(error.exception.code, 2)
+
+    def test_extreme_cli_dates_are_argument_errors(self):
+        """Дати поза діапазоном UTC дають exit 2 без traceback."""
+        root = Path(__file__).resolve().parents[1]
+        dates = [
+            "0001-01-01T00:00:00+14:00",
+            "9999-12-31T23:59:59-14:00",
+        ]
+        for date in dates:
+            with self.subTest(date=date):
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "labs.lab02.main",
+                        "analyze",
+                        "--log-file",
+                        "unused.log",
+                        "--output",
+                        "unused.json",
+                        "--start",
+                        date,
+                    ],
+                    cwd=root,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(result.stdout, "")
 
     def test_runtime_errors_are_reported_without_success(self):
         """Файлові та змістові помилки дають exit 1 і не запускають експорт."""

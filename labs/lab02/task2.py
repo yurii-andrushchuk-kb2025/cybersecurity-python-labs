@@ -68,9 +68,14 @@ def parse_log_time(value: str) -> datetime:
     numeric_date = (
         f"{match[3]}-{MONTHS[match[2]]:02}-{match[1]} {match[4]} {match[5]}"
     )
-    return datetime.strptime(numeric_date, "%Y-%m-%d %H:%M:%S %z").astimezone(
-        timezone.utc
-    )
+    try:
+        return datetime.strptime(
+            numeric_date, "%Y-%m-%d %H:%M:%S %z"
+        ).astimezone(timezone.utc)
+    except OverflowError as error:
+        raise ValueError(
+            "Дата виходить за підтримуваний діапазон UTC"
+        ) from error
 
 
 def parse_line(line: str) -> LogEntry:
@@ -354,7 +359,7 @@ def export_report(report: dict, output: Path, file_format: str) -> None:
 
 
 def show_report(report: dict) -> None:
-    """Показати короткий результат без підміни даними прикладу з PDF."""
+    """Вивести підсумок аналізу, топ IP та знайдені сигнатури."""
     print(
         f"Рядків: {report['total_lines']}; "
         f"придатних: {report['valid_lines']}; "

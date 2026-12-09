@@ -225,3 +225,6 @@ labs/lab01/data/
 
 # Навчальний журнал ЛР2 з архіву викладача потрібний для відтворення.
 !labs/lab02/data/data_v01/access.log
+
+# Generated analysis output
+labs/lab02/results/
